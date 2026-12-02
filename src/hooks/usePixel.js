@@ -2,10 +2,12 @@ import { useCallback } from 'react'
 
 export const PIXEL_ID = '7525140531349815296'
 
-// landing-page-v2 KHÔNG gọi SDK/ztrq trực tiếp — pixel được gắn hoàn toàn qua
-// Google Tag Manager (xem GTM-DATALAYER-GUIDE.md). fire() chỉ push dataLayer;
-// container GTM mới là nơi quyết định có fire ztracker.js hay không, dùng tag
-// "Zalo Pixel" (zalo-pixel-gtm-template, template.tpl).
+// landing-page-v2 fire mỗi action qua ĐỦ 3 loại trigger để test/so sánh:
+//   1. Custom code / SDK  — fire() gọi window.ztrq('track', name, params) (base code ở index.html)
+//   2. Event Builder       — ztracker.js tự bắt click trên các buttonId btn-* (webElement)
+//   3. GTM                 — fire() push window.dataLayer, container "Zalo Pixel" fire ztracker
+// ztracker.js (staging) được nạp bằng base code custom ở index.html; GTM container nạp
+// ztracker riêng của nó. Phần dưới đây lo trigger 1 + 3; trigger 2 là tự động của ztracker.
 //
 // Theo đúng cách Meta Pixel / TikTok Pixel làm qua GTM (GTM template chính thức
 // của họ đọc thẳng từ dataLayer ecommerce chuẩn GA4 thay vì bắt web push riêng 1
@@ -82,6 +84,13 @@ function buildEcommerce(zaloEventName, params) {
 
 export function usePixel() {
   const fire = useCallback((zaloEventName, params = {}) => {
+    // Trigger 1 — custom code / SDK: đẩy thẳng vào hàng đợi ztracker (base code ở index.html).
+    // ztracker nhận ('track', name, params) và gửi pixel log, độc lập với GTM và webElement.
+    if (typeof window.ztrq === 'function') {
+      window.ztrq('track', zaloEventName, params)
+    }
+
+    // Trigger 3 — GTM: push dataLayer để container "Zalo Pixel" fire (Meta/TikTok pattern).
     window.dataLayer = window.dataLayer || []
     const reset = Object.fromEntries(PARAM_KEYS.map((key) => [key, null]))
     window.dataLayer.push({

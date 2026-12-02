@@ -14,6 +14,25 @@
     })(window,document,'script','dataLayer','GTM-W8KNGSTL');</script>
     <!-- End Google Tag Manager -->
 
+    <!-- Zalo Ads Pixel — base code (custom code / thư viện pixel).
+         Nạp ztracker.js (CDN staging) và lập hàng đợi window.ztrq y như @zalo-ads/pixel-sdk:
+         - bật webElement click-detection (trigger Event Builder, khớp các buttonId btn-*)
+         - cho phép usePixel.fire() gọi ztrq('track', name, params) (trigger custom-code/SDK)
+         GTM container (ở trên) vẫn là trigger thứ 3. => mỗi action log đủ 3 loại trigger. -->
+    <script>
+      (function (w, d, s, u, p) {
+        if (typeof w.ztrq === 'function') return;
+        var q = function () { (q.queue = q.queue || []).push(arguments); };
+        q.queue = []; w.ztrq = q; w._ztrk = q;
+        var js = d.createElement(s);
+        js.async = true;
+        js.src = u + (u.indexOf('?') > -1 ? '&' : '?') + 'id=' + encodeURIComponent(p);
+        var f = d.getElementsByTagName(s)[0];
+        f.parentNode.insertBefore(js, f);
+      })(window, document, 'script', 'https://dev-adtima-static.zdn.vn/ztr/ztracker.js', '7525140531349815296');
+    </script>
+    <!-- End Zalo Ads Pixel base code -->
+
     <!-- Eruda mobile debugger -->
     <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
     <script>eruda.init();</script>
