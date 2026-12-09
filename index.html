@@ -26,8 +26,12 @@
          Nạp ztracker.js (CDN staging) và lập hàng đợi window.ztrq y như @zalo-ads/pixel-sdk:
          - bật webElement click-detection (trigger Event Builder, khớp các buttonId btn-*)
          - cho phép usePixel.fire() gọi ztrq('track', name, params) (trigger custom-code/SDK)
-         GTM container (ở trên) vẫn là trigger thứ 3. => mỗi action log đủ 3 loại trigger. -->
-    <script>
+         GTM container (ở trên) vẫn là trigger thứ 3. => mỗi action log đủ 3 loại trigger.
+
+         TẠM TẮT (type="text/plain" => không chạy) để test multi-pixel GTM cho sạch: base code này
+         chiếm window._ztrk làm một function queue và nạp ztracker sớm với 1 pixelId cố định, làm
+         tag GTM không đăng ký được pixelId của mình. Bỏ type="text/plain" để bật lại. -->
+    <script type="text/plain" data-disabled="base-pixel-sdk tạm tắt để test GTM-only multi-pixel">
       (function (w, d, s, u, p) {
         if (typeof w.ztrq === 'function') return;
         var q = function () { (q.queue = q.queue || []).push(arguments); };
